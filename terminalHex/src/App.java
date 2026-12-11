@@ -1,12 +1,14 @@
+import org.jline.terminal.*;
+
 public class App {
     public static void main(String[] args) throws Exception {
-        String[][] frame;
-        Engine.start();
-        
-        frame = new String[Engine.getTerminalSize('x')[0]][Engine.getTerminalSize('y')[1]];
+        Terminal terminal = TerminalBuilder.builder().system(true).build();
+        int[] dimensions = Engine.start(terminal);
 
+        String[][] frame = new String[dimensions[0]][dimensions[1]];
+        Engine.draw(frame);
         Thread.sleep(5000);
 
-        Engine.stop();
+        Engine.stop(terminal);
     }
 }
