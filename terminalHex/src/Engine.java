@@ -1,3 +1,5 @@
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.Scanner;
 
 public class Engine {
@@ -11,16 +13,30 @@ public class Engine {
     
 //*/
 
-    public static void start(String[][] f) {
+    public static void start() {
         System.out.println("\u001B[?1049h");
-        f = new String[][];
     }
     public static void stop() {
         System.out.println("\u001B[?1049l");
     }
     public static int[] getTerminalSize() {
-        int[] ret = new int[2];
         System.out.print("\033[999;999H\033[6n");
-        return ret;
+        StringBuilder sb = new StringBuilder();
+        int ch;
+        try{
+
+            while ((ch = System.in.read()) != 'R') {
+                if (ch == -1) break;
+                sb.append((char) ch);
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException("failed to read terminal size", e);
+        }
+        String response = sb.toString();
+        int bracketIndex = response.indexOf('[');
+        String[] coords = response.substring(bracketIndex + 1).split(";");
+        int rows = Integer.parseInt(coords[0]), cols = Integer.parseInt(coords[1]);
+        System.out.print(rows + " " + cols);
+        return new int[] {rows, cols};
     }
 }
