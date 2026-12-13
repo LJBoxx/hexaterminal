@@ -1,12 +1,22 @@
+import java.util.ArrayList;
+import java.util.List;
+
 import org.jline.terminal.*;
+import org.jline.utils.*;
 
 public class App {
     public static void main(String[] args) throws Exception {
         Terminal terminal = TerminalBuilder.builder().system(true).build();
-        int[] dimensions = Engine.start(terminal);
+        Display display = new Display(terminal, true);
+        Size size = terminal.getSize();
+        List<AttributedString> lignes = new ArrayList<>();
+            lignes.add(new AttributedString(""));
+            lignes.add(new AttributedString("Hello World!"));
+        
+        Engine.start(terminal);
 
-        String[][] frame = new String[dimensions[0]][dimensions[1]];
-        Engine.draw(frame);
+        Engine.draw(display, lignes, size);
+        
         Thread.sleep(5000);
 
         Engine.stop(terminal);

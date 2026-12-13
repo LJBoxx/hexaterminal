@@ -1,20 +1,21 @@
 import java.io.IOException;
 import org.jline.terminal.*;
+import org.jline.utils.*;
+import org.jline.utils.InfoCmp.Capability;
+
+import java.util.ArrayList;
+import java.util.List;
+
 
 public class Engine {
-    public static void draw(String[][] frame) {
-        for (int x = 0; x < frame.length; x++) {
-            for (int y = 0; y < frame[x].length; y++) {
-                System.out.print(frame[x][y]);
-            }
-            System.out.println();
-        }
+    
+    public static void start(Terminal terminal)  throws IOException {
+        //terminal.puts(Capability.enter_ca_mode);
+        terminal.puts(Capability.cursor_invisible);
     }
-
-    public static int[] start(Terminal terminal) throws IOException {
-        terminal = TerminalBuilder.builder().system(true).build();
-        int[] dimensions = getTerminalSize(terminal);
-        return new int[] {dimensions[0], dimensions[1]};
+    
+    public static void draw(Display display, List l, Size s) {
+        display.update(l, s.cursorPos(l.size(), 0));
     }
 
     public static void stop(Terminal terminal) throws IOException {
