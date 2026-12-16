@@ -1,0 +1,7 @@
+{
+    "java.project.sourcePaths": ["terminalHex/src"],
+    "java.project.outputPath": "terminalHex/bin",
+    "java.project.referencedLibraries": [
+        "terminalHex/lib/**/*.jar"
+    ]
+}

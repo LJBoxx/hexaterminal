@@ -13,11 +13,11 @@ public class App {
             lignes.add(new AttributedString(""));
             lignes.add(new AttributedString("Hello World!"));
         
-        Engine.start(terminal);
+        Engine.start(terminal);  
 
         Engine.draw(display, lignes, size);
         
-        Thread.sleep(5000);
+        Thread.sleep(99000);
 
         Engine.stop(terminal);
     }
