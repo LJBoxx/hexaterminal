@@ -1,69 +1,66 @@
 import java.io.IOException;
-import org.jline.terminal.*;
-import org.jline.utils.*;
-import org.jline.utils.InfoCmp.Capability;
-import org.jline.keymap.*;
-
 import java.util.List;
-/**
- * Keymap
- */
-enum Action {
-    UP,
-    DOWN,
-    LEFT,
-    RIGHT,
-    ENTER,
-    QUIT,
-    ESCAPE
-}
 
-public class Engine {
-    private static KeyMap<Action> key = new KeyMap<>();
-    
-    public Engine(Terminal terminal) {
-        key.bind(Action.UP,   KeyMap.key(terminal, Capability.key_up));
-        key.bind(Action.DOWN,    KeyMap.key(terminal, Capability.key_down));
-        key.bind(Action.LEFT, KeyMap.key(terminal, Capability.key_left));
-        key.bind(Action.RIGHT, KeyMap.key(terminal, Capability.key_right));
-        key.bind(Action.ENTER, "\r");
-        key.bind(Action.QUIT, "q");
-        key.bind(Action.ESCAPE, "\0");
-    }
-    
-    public static void start(Terminal terminal)  throws IOException {
+import org.jline.keymap.BindingReader;
+import org.jline.keymap.KeyMap;
+import org.jline.terminal.Attributes;
+import org.jline.terminal.Size;
+import org.jline.terminal.Terminal;
+import org.jline.terminal.TerminalBuilder;
+import org.jline.utils.AttributedString;
+import org.jline.utils.Display;
+import org.jline.utils.InfoCmp.Capability;
+
+public class Engine implements AutoCloseable {
+    private final Terminal terminal;
+    private final Display display;
+    private final BindingReader bindingReader;
+    private final KeyMap<Action> keyMap;
+    private final Attributes savedAttributes;
+
+    public Engine() throws IOException {
+        terminal = TerminalBuilder.builder().system(true).build();
+        display = new Display(terminal, true);
+        bindingReader = new BindingReader(terminal.reader());
+        keyMap = createKeyMap(terminal);
+
         terminal.puts(Capability.enter_ca_mode);
         terminal.puts(Capability.cursor_invisible);
         terminal.puts(Capability.clear_screen);
-        terminal.enterRawMode(); 
+        savedAttributes = terminal.enterRawMode();
         terminal.puts(Capability.keypad_xmit);
         terminal.flush();
     }
-    
-    public static void draw(Display display, List<AttributedString> l, Size s) {
-        display.resize(s.getRows(), s.getColumns());
-        display.update(l, s.cursorPos(l.size(), 8));
+
+    private static KeyMap<Action> createKeyMap(Terminal terminal) {
+        KeyMap<Action> keys = new KeyMap<>();
+        keys.bind(Action.UP, KeyMap.key(terminal, Capability.key_up));
+        keys.bind(Action.DOWN, KeyMap.key(terminal, Capability.key_down));
+        keys.bind(Action.LEFT, KeyMap.key(terminal, Capability.key_left));
+        keys.bind(Action.RIGHT, KeyMap.key(terminal, Capability.key_right));
+        keys.bind(Action.ENTER, "\r");
+        keys.bind(Action.QUIT, "q");
+        keys.bind(Action.ESCAPE, KeyMap.esc());
+        return keys;
     }
 
-    public static void stop(Terminal terminal) throws IOException { 
+    public void draw(List<AttributedString> lines) {
+        Size size = terminal.getSize();
+        display.resize(size.getRows(), size.getColumns());
+        display.update(lines, size.cursorPos(lines.size(), 8));
+    }
+
+    public Action readAction() {
+        return bindingReader.readBinding(keyMap);
+    }
+
+    @Override
+    public void close() throws IOException {
+        terminal.puts(Capability.keypad_local);
+        terminal.setAttributes(savedAttributes);
         terminal.puts(Capability.cursor_visible);
         terminal.puts(Capability.exit_ca_mode);
         terminal.flush();
         terminal.close();
-    }
-
-    public static int[] getTerminalSize(Terminal terminal) {
-        Size size = terminal.getSize();
-        return new int[] {size.getRows(), size.getColumns()};
-    }
-
-    public static int getInput() {
-        int key;
-        try {
-            //read key input
-        } catch (IOException e) { 
-            key = -1;
-        }
-        return key;
     }
 }

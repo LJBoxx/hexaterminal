@@ -1,19 +1,38 @@
-import java.io.IOException;
-import org.jline.utils.Display;
-import org.jline.terminal.Terminal;
-import org.jline.utils.NonBlockingReader;
+import java.util.List;
+
+import org.jline.utils.AttributedString;
 
 public class Game {
-    //basically store frame and draw after input is pressed from input handler 
-    public static void start(String[][] frame) {
-        boolean running = true;
-        //loop until running is false
-        //draw frame
-        //check for input
-//        Engine.draw(frame);
-        while (running) {
-            
+    public static void run(Engine engine, List<AttributedString> frame) {
+        while (true) {
+            int col=0, row=0;
+            engine.draw(frame);
+
+            Action action = engine.readAction();
+            switch (action) {
+                case UP:
+                    row--;
+                    break;
+                case DOWN:
+                    row++;
+                    break;
+                case LEFT:
+                    col--;
+                    break;
+                case RIGHT:
+                    col++;
+                    break;
+                case QUIT:
+                    return;
+                case ESCAPE:
+                    return;
+                default:
+                    return;
+            }
+            if (action == null || action == Action.QUIT || action == Action.ESCAPE) {
+                return;
+            }
+
         }
     }
-
 }
