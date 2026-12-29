@@ -50,6 +50,10 @@ public class Engine implements AutoCloseable {
         display.update(lines, size.cursorPos(lines.size(), 8));
     }
 
+    public int[] getSize() {
+        return new int[] { terminal.getSize().getRows(), terminal.getSize().getColumns() };
+    }
+
     public Action readAction() {
         return bindingReader.readBinding(keyMap);
     }

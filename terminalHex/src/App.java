@@ -6,8 +6,7 @@ import org.jline.utils.AttributedString;
 public class App {
     public static void main(String[] args) throws Exception {
         List<AttributedString> lines = new ArrayList<>(List.of(
-                new AttributedString(""),
-                new AttributedString("Hello World!")
+                new AttributedString("Terminal size too small")
             )
         );
         try (Engine engine = new Engine()) {
