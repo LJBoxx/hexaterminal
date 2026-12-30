@@ -9,24 +9,26 @@ public class Game {
 
     public static void run(Engine engine, List<AttributedString> frame) {
         Action action;
+        int[] pos = new int[2]; //cursor position {col, row}
         while (true) {
-            int row=0, col=0; //cursor position
-            drawGrid(null, engine, frame);
-
+            drawGrid(pos, engine, frame);
             action = engine.readAction();
             switch (action) {
                 case UP:
-                    row--;
+                    if (pos[1] > 0) pos[1]--;
                     break;
                 case DOWN:
-                    row++;
+                    if (pos[1] < engine.getSize()[0] - 1) pos[1]++;
                     break;
                 case LEFT:
-                    col--;
+                    if (pos[0] > 0) pos[0]--;
                     break;
                 case RIGHT:
-                    col++;
+                    if (pos[0] < engine.getSize()[1] - 1) pos[0]++;
                     break;
+                case ENTER:
+                   //action
+                   break;
                 case QUIT:
                     return;
                 case ESCAPE:
@@ -35,24 +37,37 @@ public class Game {
                     break;
                 default:
                     return;
-            }   
+            }
         }
     }
-    private static void toFrame(char[][] grid, List<AttributedString> frame) {
-        
+    private static void drawCharTable(char[][] grid, List<AttributedString> frame, Engine engine) {
+        frame.clear();
+        for (int c = 0; c < grid.length; c++) {
+            frame.add(new AttributedString(new String(grid[c])));
+        }
+        engine.draw(frame);
     }
 
-    private static void waitSize(Engine engine, List<AttributedString> frame) {
+    public static boolean waitSize(Engine engine, List<AttributedString> frame) {
         int[] size = engine.getSize();
-        while (size[0] > 0 && size[1] > 0 && size[0] < 31 && size[1] < 11) {
-            size = engine.getSize();
+        if (size[0] < minHeight || size[1] < minWidth) {
             engine.draw(frame);
+            return false;
         }
+        return true;
     }
-    private static void drawGrid(char[][] grid, Engine engine, List<AttributedString> frame) {
-        waitSize(engine, frame);
-        grid = new char[engine.getSize()[0]][engine.getSize()[1]];
-        for (int c = 0; c < grid.length; c++) {
+    private static void drawGrid(int[] pos, Engine engine, List<AttributedString> frame) {
+        if (!waitSize(engine, frame)) {
+            return;
+        }
+        int[] size = engine.getSize();
+        int rows = size[0];
+        int columns = size[1];
+        pos[0] = Math.min(pos[0], columns - 1);
+        pos[1] = Math.min(pos[1], rows - 1);
+
+        char[][] grid = new char[rows][columns];
+        /*for (int c = 0; c < grid.length; c++) {
             for (int r = 0; r < grid[c].length; r++) {
                 if (c < r) {
                     grid[c][r] = '#';
@@ -60,6 +75,8 @@ public class Game {
                     grid[c][r] = ' ';
                 }
             }
-        }
+        }*/
+        grid[pos[1]][pos[0]] = 'X';
+        drawCharTable(grid, frame, engine);
     }
 }

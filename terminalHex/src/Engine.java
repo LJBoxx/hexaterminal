@@ -38,20 +38,29 @@ public class Engine implements AutoCloseable {
         keys.bind(Action.DOWN, KeyMap.key(terminal, Capability.key_down));
         keys.bind(Action.LEFT, KeyMap.key(terminal, Capability.key_left));
         keys.bind(Action.RIGHT, KeyMap.key(terminal, Capability.key_right));
+        keys.bind(Action.UP, "\u001b[A", "z", "Z");
+        keys.bind(Action.DOWN, "\u001b[B", "s", "S");
+        keys.bind(Action.LEFT, "\u001b[D", "q", "Q");
+        keys.bind(Action.RIGHT, "\u001b[C", "d", "D");
         keys.bind(Action.ENTER, "\r");
-        keys.bind(Action.QUIT, "q");
+        keys.bind(Action.QUIT, "a", "A");
         keys.bind(Action.ESCAPE, KeyMap.esc());
         return keys;
     }
 
     public void draw(List<AttributedString> lines) {
         Size size = terminal.getSize();
-        display.resize(size.getRows(), size.getColumns());
-        display.update(lines, size.cursorPos(lines.size(), 8));
+        int rows = size.getRows() > 0 ? size.getRows() : 24;
+        int columns = size.getColumns() > 0 ? size.getColumns() : 80;
+        display.resize(rows, columns);
+        display.update(lines, new Size(columns, rows).cursorPos(lines.size(), 8));
     }
 
     public int[] getSize() {
-        return new int[] { terminal.getSize().getRows(), terminal.getSize().getColumns() };
+        Size size = terminal.getSize();
+        int rows = size.getRows() > 0 ? size.getRows() : 24;
+        int columns = size.getColumns() > 0 ? size.getColumns() : 80;
+        return new int[] { rows, columns };
     }
 
     public Action readAction() {

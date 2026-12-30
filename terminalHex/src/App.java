@@ -6,7 +6,7 @@ import org.jline.utils.AttributedString;
 public class App {
     public static void main(String[] args) throws Exception {
         List<AttributedString> lines = new ArrayList<>(List.of(
-                new AttributedString("Terminal size too small")
+                new AttributedString("welcome to hexgame, press enter to start")
             )
         );
         try (Engine engine = new Engine()) {
