@@ -6,6 +6,7 @@ public class Game {
     
     private static final int minWidth = 31;
     private static final int minHeight = 11;
+    private static final int grid = 11;
 
     public static void run(Engine engine, List<AttributedString> frame) {
         Action action;
@@ -25,13 +26,13 @@ public class Game {
                     if (pos[1] > 0) pos[1]--;
                     break;
                 case DOWN:
-                    if (pos[1] < engine.getSize()[0] - 1) pos[1]++;
+                    if (pos[1] < grid-1) pos[1]++;
                     break;
                 case LEFT:
                     if (pos[0] > 0) pos[0]--;
                     break;
                 case RIGHT:
-                    if (pos[0] < engine.getSize()[1] - 1) pos[0]++;
+                    if (pos[0] < grid - 1) pos[0]++;
                     break;
                 case ENTER:
                    //action
@@ -76,14 +77,18 @@ public class Game {
         char[][] grid = new char[rows][columns];
         for (int c = 0; c < grid.length; c++) {
             for (int r = 0; r < grid[c].length; r++) {
-                if (c < r && r < c + 11 && c < 11) {
-                    grid[c][r] = '#';
-                } else {
+                if (c+1 < 11 && r >= c+1 && r < c+1 + 21 && (r - c+1) % 2 == 0) {
+                    grid[c][r] = '.';
+                } 
+                else if (c = r) {
+
+                }
+                else {
                     grid[c][r] = ' ';
                 }
             }
         }
-        grid[pos[1]][pos[0]] = 'X';
+        grid[pos[1]][pos[1] + 2 * pos[0]] = 'X';
         drawCharTable(grid, frame, engine);
     }
 }

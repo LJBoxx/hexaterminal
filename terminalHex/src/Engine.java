@@ -1,4 +1,5 @@
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.jline.keymap.BindingReader;
@@ -53,7 +54,7 @@ public class Engine implements AutoCloseable {
         int rows = size.getRows() > 0 ? size.getRows() : 24;
         int columns = size.getColumns() > 0 ? size.getColumns() : 80;
         display.resize(rows, columns);
-        display.update(lines, new Size(columns, rows).cursorPos(lines.size(), 8));
+        display.update(new ArrayList<>(lines), 0);
     }
 
     public void clear() {
