@@ -10,6 +10,13 @@ public class Game {
     public static void run(Engine engine, List<AttributedString> frame) {
         Action action;
         int[] pos = new int[2]; //cursor position {col, row}
+        boolean start = false;
+        while (!start) {
+            action = engine.readAction();
+            if (action == Action.ENTER) start = true;
+        }
+        //frame.clear();
+        engine.clear();
         while (true) {
             drawGrid(pos, engine, frame);
             action = engine.readAction();
@@ -67,15 +74,15 @@ public class Game {
         pos[1] = Math.min(pos[1], rows - 1);
 
         char[][] grid = new char[rows][columns];
-        /*for (int c = 0; c < grid.length; c++) {
+        for (int c = 0; c < grid.length; c++) {
             for (int r = 0; r < grid[c].length; r++) {
-                if (c < r) {
+                if (c < r && r < c + 11 && c < 11) {
                     grid[c][r] = '#';
                 } else {
                     grid[c][r] = ' ';
                 }
             }
-        }*/
+        }
         grid[pos[1]][pos[0]] = 'X';
         drawCharTable(grid, frame, engine);
     }

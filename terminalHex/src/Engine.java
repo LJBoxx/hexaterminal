@@ -56,6 +56,12 @@ public class Engine implements AutoCloseable {
         display.update(lines, new Size(columns, rows).cursorPos(lines.size(), 8));
     }
 
+    public void clear() {
+        display.reset();
+        terminal.puts(Capability.clear_screen);
+        terminal.flush();
+    }
+
     public int[] getSize() {
         Size size = terminal.getSize();
         int rows = size.getRows() > 0 ? size.getRows() : 24;
