@@ -92,6 +92,18 @@ public class Game {
                         .append("\u25CF")
                         .style(AttributedStyle.DEFAULT);
                         break;
+                    case '\\':
+                        builder.style(AttributedStyle.DEFAULT.foreground(AttributedStyle.RED))
+                        .append(grid[c][r]);
+                        break;
+                    case '_':
+                        builder.style(AttributedStyle.DEFAULT.foreground(AttributedStyle.BLUE))
+                        .append(grid[c][r]);
+                        break;
+                    case '\u203E':
+                        builder.style(AttributedStyle.DEFAULT.foreground(AttributedStyle.BLUE))
+                        .append(grid[c][r]);
+                        break;
                     default:
                         builder
                         .append(grid[c][r])
@@ -101,7 +113,7 @@ public class Game {
             }
             frame.add(builder.toAttributedString());
         }
-            //edit this bloc to replace R or B by "\u25CF" and its color
+            //edit this block and find out how to make the curst be the color of the tile it is on (not urgent ig)
         engine.draw(frame);
     }
 
