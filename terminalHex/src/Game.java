@@ -4,9 +4,9 @@ import org.jline.utils.AttributedString;
 
 public class Game {
     
-    private static final int minWidth = 31;
-    private static final int minHeight = 11;
     private static final int gridSize = 11;
+    private static final int minWidth = 3 * gridSize + 4;
+    private static final int minHeight = gridSize + 2;
 
     public static void run(Engine engine, List<AttributedString> frame) {
         Action action;
@@ -84,10 +84,10 @@ public class Game {
         for (int c = 0; c < grid.length; c++) {
             for (int r = 0; r < grid[c].length; r++) {
                 if (c <= gridSize && c > 0 && r > c + 1 && r < c + gridSize*2 + 1 && (r - c) % 2 == 0) {
-                    if (posTile[c][r/2-1] == 'R') {
+                    if (posTile[(r-c)/2-1][c-1] == 'R') {
                         grid[c][r] = 'R';
                     } 
-                    else if (posTile[c][r/2-1] == 'B') {
+                    else if (posTile[(r-c)/2-1][c-1] == 'B') {
                         grid[c][r] = 'B';
                     } 
                     else {
@@ -100,7 +100,7 @@ public class Game {
                 else if (c==0 && r <= 2*gridSize + 2) {
                     grid[c][r] = '_';
                 }
-                else if (c == gridSize+1 && r >= c && r <= c + 24) {
+                else if (c == gridSize+1 && r >= c && r <= c + gridSize*2 + 2) {
                     grid[c][r] = '\u203E';
                 }
                 else {
