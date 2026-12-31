@@ -13,6 +13,7 @@ public class Game {
         int[] posCursor = new int[2]; //cursor position {col, row}
         char[][] posTile = new char[gridSize][gridSize]; //tile position {col, row}
         boolean start = false;
+        char player = 'R';
         while (!start) {
             action = engine.readAction();
             if (action == Action.ENTER) start = true;
@@ -36,8 +37,11 @@ public class Game {
                     if (posCursor[0] < gridSize - 1) posCursor[0]++;
                     break;
                 case ENTER:
-                   //action
-                   break;
+                    if (posTile[posCursor[0]][posCursor[1]] == '\0') {
+                        posTile[posCursor[0]][posCursor[1]] = player;
+                        player = (player == 'R') ? 'B' : 'R';
+                    }
+                break;
                 case QUIT:
                     return;
                 case ESCAPE:
@@ -49,6 +53,7 @@ public class Game {
             }
         }
     }
+
     private static void drawCharTable(char[][] grid, List<AttributedString> frame, Engine engine) {
         frame.clear();
         for (int c = 0; c < grid.length; c++) {
@@ -65,6 +70,7 @@ public class Game {
         }
         return true;
     }
+    
     private static void drawGrid(char[][] posTile ,int[] posCursor, Engine engine, List<AttributedString> frame) {
         if (!waitSize(engine, frame)) {
             return;
@@ -74,21 +80,28 @@ public class Game {
         int columns = size[1];
         posCursor[0] = Math.min(posCursor[0], columns - 1);
         posCursor[1] = Math.min(posCursor[1], rows - 1);
-
         char[][] grid = new char[rows][columns];
         for (int c = 0; c < grid.length; c++) {
             for (int r = 0; r < grid[c].length; r++) {
                 if (c <= gridSize && c > 0 && r > c + 1 && r < c + gridSize*2 + 1 && (r - c) % 2 == 0) {
-                    grid[c][r] = '.';
+                    if (posTile[c][r/2-1] == 'R') {
+                        grid[c][r] = 'R';
+                    } 
+                    else if (posTile[c][r/2-1] == 'B') {
+                        grid[c][r] = 'B';
+                    } 
+                    else {
+                        grid[c][r] = '\u00B7';
+                    }
                 } 
                 else if (c > 0 && c <= gridSize && (r == c || r == c + gridSize*2 + 2)) {
                     grid[c][r] = '\\';
                 }
-                else if (c==0 && r <= 2*gridSize + 1) {
+                else if (c==0 && r <= 2*gridSize + 2) {
                     grid[c][r] = '_';
                 }
-                else if (c == gridSize+1 && r > c && r < c + 24) {
-                    grid[c][r] = '_';
+                else if (c == gridSize+1 && r >= c && r <= c + 24) {
+                    grid[c][r] = '\u203E';
                 }
                 else {
                     grid[c][r] = ' ';
