@@ -1,6 +1,8 @@
 import java.util.List;
 
 import org.jline.utils.AttributedString;
+import org.jline.utils.AttributedStringBuilder;
+import org.jline.utils.AttributedStyle;
 
 public class Game {
     
@@ -13,9 +15,29 @@ public class Game {
         int[] posCursor = new int[2]; //cursor position {col, row}
         char[][] posTile = new char[gridSize][gridSize]; //tile position {col, row}
         boolean start = false;
+        int mode = 0; // 0 = pvp default 1 = computer easy 2 = computer hard
         char player = 'R';
         while (!start) {
             action = engine.readAction();
+            switch (action) {
+                case RIGHT:
+                    mode = (mode < 2) ? mode + 1: mode;
+                    frame.remove(2);
+                    frame.add(new AttributedString("Mode: " + mode));
+                    engine.draw(frame);
+                    break;
+                case LEFT:
+                    mode = (mode > 0) ? mode -1:mode;
+                    frame.remove(2);
+                    frame.add(new AttributedString("Mode: " + mode));
+                    engine.draw(frame);
+                    break;
+                case ENTER:
+                    start = true;
+                    break;
+                default:
+                    break;
+            }
             if (action == Action.ENTER) start = true;
         }
         //frame.clear();
@@ -57,8 +79,29 @@ public class Game {
     private static void drawCharTable(char[][] grid, List<AttributedString> frame, Engine engine) {
         frame.clear();
         for (int c = 0; c < grid.length; c++) {
-            frame.add(new AttributedString(new String(grid[c])));
+            AttributedStringBuilder builder = new AttributedStringBuilder();
+            for (int r = 0; r < grid[c].length; r++) {
+                switch (grid[c][r]) {
+                    case 'B':
+                        builder.style(AttributedStyle.DEFAULT.foreground(AttributedStyle.BLUE))
+                        .append("\u25CF")
+                        .style(AttributedStyle.DEFAULT);                            
+                        break;
+                    case 'R':
+                        builder.style(AttributedStyle.DEFAULT.foreground(AttributedStyle.RED))
+                        .append("\u25CF")
+                        .style(AttributedStyle.DEFAULT);
+                        break;
+                    default:
+                        builder
+                        .append(grid[c][r])
+                        .style(AttributedStyle.DEFAULT);
+                        break;
+                }
+            }
+            frame.add(builder.toAttributedString());
         }
+            //edit this bloc to replace R or B by "\u25CF" and its color
         engine.draw(frame);
     }
 
