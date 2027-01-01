@@ -1,3 +1,4 @@
+import java.util.ArrayList;
 import java.util.List;
 
 import org.jline.utils.AttributedString;
@@ -59,10 +60,16 @@ public class Game {
                     if (posCursor[0] < gridSize - 1) posCursor[0]++;
                     break;
                 case ENTER:
-                    if (posTile[posCursor[0]][posCursor[1]] == '\0') {
-                        posTile[posCursor[0]][posCursor[1]] = player;
-                        player = (player == 'R') ? 'B' : 'R';
+                    if (mode == 0) {
+                        if (posTile[posCursor[0]][posCursor[1]] == '\0') {
+                            posTile[posCursor[0]][posCursor[1]] = player;
+                            player = (player == 'R') ? 'B' : 'R';
+                            //
+                        }
                     }
+                    //else if (mode == 1) {
+                    //}
+
                 break;
                 case QUIT:
                     return;
@@ -119,47 +126,46 @@ public class Game {
 
     private static boolean waitSize(Engine engine, List<AttributedString> frame) {
         int[] size = engine.getSize();
+        List<AttributedString> tooSmall = new ArrayList<AttributedString>(List.of(new AttributedString("too small")));
         if (size[0] < minHeight || size[1] < minWidth) {
-            engine.draw(frame);
+            engine.draw(tooSmall);
             return false;
         }
         return true;
     }
     
     private static void drawGrid(char[][] posTile ,int[] posCursor, Engine engine, List<AttributedString> frame) {
-        if (!waitSize(engine, frame)) {
-            return;
-        }
+        while (!waitSize(engine, frame));
         int[] size = engine.getSize();
         int rows = size[0];
         int columns = size[1];
         posCursor[0] = Math.min(posCursor[0], columns - 1);
         posCursor[1] = Math.min(posCursor[1], rows - 1);
         char[][] grid = new char[rows][columns];
-        for (int c = 0; c < grid.length; c++) {
-            for (int r = 0; r < grid[c].length; r++) {
-                if (c <= gridSize && c > 0 && r > c + 1 && r < c + gridSize*2 + 1 && (r - c) % 2 == 0) {
-                    if (posTile[(r-c)/2-1][c-1] == 'R') {
-                        grid[c][r] = 'R';
+        for (int row = 0; row < grid.length; row++) {
+            for (int col = 0; col < grid[row].length; col++) {
+                if (row <= gridSize && row > 0 && col > row + 1 && col < row + gridSize*2 + 1 && (col - row) % 2 == 0) {
+                    if (posTile[(col-row)/2-1][row-1] == 'R') {
+                        grid[row][col] = 'R';
                     } 
-                    else if (posTile[(r-c)/2-1][c-1] == 'B') {
-                        grid[c][r] = 'B';
+                    else if (posTile[(col-row)/2-1][row-1] == 'B') {
+                        grid[row][col] = 'B';
                     } 
                     else {
-                        grid[c][r] = '\u00B7';
+                        grid[row][col] = '\u00B7';
                     }
                 } 
-                else if (c > 0 && c <= gridSize && (r == c || r == c + gridSize*2 + 2)) {
-                    grid[c][r] = '\\';
+                else if (row > 0 && row <= gridSize && (col == row || col == row + gridSize*2 + 2)) {
+                    grid[row][col] = '\\';
                 }
-                else if (c==0 && r <= 2*gridSize + 2) {
-                    grid[c][r] = '_';
+                else if (row==0 && col <= 2*gridSize + 2) {
+                    grid[row][col] = '_';
                 }
-                else if (c == gridSize+1 && r >= c && r <= c + gridSize*2 + 2) {
-                    grid[c][r] = '\u203E';
+                else if (row == gridSize+1 && col >= row && col <= row + gridSize*2 + 2) {
+                    grid[row][col] = '\u203E';
                 }
                 else {
-                    grid[c][r] = ' ';
+                    grid[row][col] = ' ';
                 }
             }
         }
